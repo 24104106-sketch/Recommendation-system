@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineMatch - Movie Recommendation System</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-theme="dark">
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <span class="logo-icon">🎬</span>
+        <h1>CineMatch</h1>
+        <span class="badge-tag">Hybrid Engine</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="user-selector-wrapper">
+          <label for="userSelect">User:</label>
+          <select id="userSelect" aria-label="Select User">
+            <option value="1">User 1 (Sci-Fi)</option>
+          </select>
+        </div>
+
+        <button id="themeToggleBtn" class="btn btn-secondary icon-btn" title="Toggle theme">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs-wrapper">
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="recommendations">Recommendations</button>
+      <button class="nav-tab" data-tab="compare">Compare Algorithms</button>
+      <button class="nav-tab" data-tab="ratings">Rate Movies</button>
+      <button class="nav-tab" data-tab="evaluation">Evaluation Metrics</button>
+      <button class="nav-tab" data-tab="onboarding">New User Onboarding</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <!-- SECTION 1: RECOMMENDATIONS -->
+    <section id="section-recommendations" class="tab-content active">
+      <!-- Filter controls -->
+      <div class="panel controls-panel">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="algoSelect">Algorithm:</label>
+            <select id="algoSelect">
+              <option value="hybrid" selected>Hybrid (CF + Content)</option>
+              <option value="user-cf">User-Based CF</option>
+              <option value="item-cf">Item-Based CF</option>
+              <option value="content">Content-Based (TF-IDF)</option>
+              <option value="popular">Bayesian Popularity</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="genreFilter">Genre:</label>
+            <select id="genreFilter">
+              <option value="">All Genres</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="yearMin">Min Year:</label>
+            <input type="number" id="yearMin" placeholder="e.g. 1990" min="1940" max="2025" style="width: 90px;">
+          </div>
+
+          <div class="filter-group">
+            <label for="minScore">Min Stars:</label>
+            <input type="number" id="minScore" placeholder="1.0 - 5.0" min="1" max="5" step="0.5" style="width: 85px;">
+          </div>
+
+          <div class="filter-group slider-group">
+            <label for="diversitySlider">
+              Diversity (MMR): <span id="diversityVal">0.8</span>
+            </label>
+            <input type="range" id="diversitySlider" min="0.1" max="1.0" step="0.05" value="0.8">
+          </div>
+
+          <div class="filter-actions">
+            <button id="refreshRecsBtn" class="btn btn-primary">Refresh</button>
+            <button id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+            <button id="exportJsonBtn" class="btn btn-secondary">Export JSON</button>
+          </div>
+        </div>
+
+        <div id="queryStats" class="query-stats"></div>
+      </div>
+
+      <!-- Recs Cards Grid -->
+      <div id="recsContainer" class="movies-grid">
+        <div class="loading-spinner">Loading recommendations...</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: COMPARE ALGORITHMS -->
+    <section id="section-compare" class="tab-content">
+      <div class="panel">
+        <div class="section-header">
+          <h2>Side-by-Side Algorithm Comparison</h2>
+          <p>Inspect how different recommendation algorithms rank movies for the selected user.</p>
+        </div>
+        <div id="compareContainer" class="compare-columns-grid">
+          <div class="loading-spinner">Generating comparative recommendations...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: RATE MOVIES -->
+    <section id="section-ratings" class="tab-content">
+      <div class="panel">
+        <div class="section-header">
+          <h2>Interactive Movie Rating</h2>
+          <p>Rate movies below to immediately influence collaborative and content-based recommendations!</p>
+        </div>
+
+        <div class="search-bar-row">
+          <input type="text" id="movieSearchInput" placeholder="Search catalog by title or keyword..." class="search-input">
+          <select id="searchGenreFilter">
+            <option value="">All Genres</option>
+          </select>
+        </div>
+
+        <div id="catalogGrid" class="movies-grid catalog-grid">
+          <div class="loading-spinner">Loading movies catalog...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: EVALUATION METRICS -->
+    <section id="section-evaluation" class="tab-content">
+      <div class="panel">
+        <div class="section-header">
+          <h2>Offline Evaluation Benchmark</h2>
+          <p>Calculated using 80/20 per-user train/test split. Precision, Recall, and NDCG evaluated at K=10.</p>
+          <button id="runEvalBtn" class="btn btn-primary">Run Evaluation Benchmark</button>
+        </div>
+
+        <div class="chart-wrapper">
+          <canvas id="evalChart" width="850" height="340"></canvas>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" id="evalTable">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>RMSE (lower is better)</th>
+                <th>MAE (lower is better)</th>
+                <th>Precision@10</th>
+                <th>Recall@10</th>
+                <th>NDCG@10</th>
+                <th>Catalog Coverage</th>
+              </tr>
+            </thead>
+            <tbody id="evalTableBody">
+              <tr><td colspan="7" style="text-align:center;">Click "Run Evaluation Benchmark" to compute metrics</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: NEW USER ONBOARDING -->
+    <section id="section-onboarding" class="tab-content">
+      <div class="panel">
+        <div class="section-header">
+          <h2>New User Cold-Start Setup</h2>
+          <p>No ratings history yet? Pick your favorite genres or rate a few sample films to get instant personalized recommendations.</p>
+        </div>
+
+        <div class="onboarding-cards">
+          <div class="card onboarding-choice-card">
+            <h3>Option A: Pick Favorite Genres</h3>
+            <p>Select at least 2 genres you enjoy watching:</p>
+            <div id="genresPicker" class="genre-tag-cloud"></div>
+            <button id="submitGenresBtn" class="btn btn-primary" style="margin-top: 15px;">Get Recommendations</button>
+          </div>
+
+          <div class="card onboarding-choice-card">
+            <h3>Option B: Quick Sample Ratings</h3>
+            <p>Rate these sample films (1-5 stars):</p>
+            <div id="sampleRatingsList" class="sample-ratings-list"></div>
+            <button id="submitSampleRatingsBtn" class="btn btn-primary" style="margin-top: 15px;">Get Recommendations</button>
+          </div>
+        </div>
+
+        <div id="onboardingResults" style="margin-top: 25px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Similar Movies Modal -->
+  <div id="similarModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Movies similar to ...</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+      <div id="similarRecsList" class="movies-grid modal-grid"></div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>CineMatch Recommendation Engine &copy; 2026 &bull; Pure Standard Library Algorithm Implementations</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

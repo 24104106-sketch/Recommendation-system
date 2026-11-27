@@ -1,0 +1,21 @@
+services:
+  cinematch:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cinematch:latest
+    container_name: cinematch_app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
