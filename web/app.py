@@ -6,7 +6,13 @@ import csv
 import io
 import json
 import logging
+import sys
 from pathlib import Path
+
+# Ensure src/ is importable when executed directly without prior pip install
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 from flask import Flask, Response, jsonify, render_template, request
 

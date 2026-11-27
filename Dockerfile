@@ -35,7 +35,7 @@ COPY --chown=appuser:appgroup logs/ ./logs/
 COPY --chown=appuser:appgroup pyproject.toml ./
 
 ENV PATH="/home/appuser/.local/bin:${PATH}"
-ENV PYTHONPATH="/app/src"
+ENV PYTHONPATH="/app/src:/app"
 ENV FLASK_APP="web.app:app"
 
 # Expose web server port
